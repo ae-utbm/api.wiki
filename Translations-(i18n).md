@@ -21,9 +21,6 @@ Crowdin allows us to flowlessly manages translated files as they directly provid
 
 ### Configure the GitHub Integration
 
-> **Note**  
-> For easiness, a [personal user token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#personal-access-tokens-classic) has been used to setup the associated GitHub account to the integration, here [@ae-bot](https://github.com/ae-bot) _(the token can be found on the bitwarden)_
-
 Crowdin is configured with the `crowdin.yml` file present at the root of the project:
 
 ```yml
@@ -31,6 +28,9 @@ files:
   - source: /src/i18n/en-US/*.json
     translation: /src/i18n/%locale%/%original_file_name%
 ```
+
+> **Note**  
+> For easiness, a [personal user token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#personal-access-tokens-classic) has been used to setup the associated GitHub account to the integration, here [@ae-bot](https://github.com/ae-bot) _(the token can be found on the bitwarden)_
 
 Everything else is managed trough the Crowdin interface [here](https://ae-utbm.crowdin.com/u/projects/6/apps/system/github) with the following settings:
 
