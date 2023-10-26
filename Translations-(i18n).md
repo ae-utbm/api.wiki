@@ -75,3 +75,56 @@ This setting allows to select which branches should be translated (here only `de
 When new files or if current sources files are modified within the repository, Crowdin will automatically fetch those changes after some time _(see [this](#3-sync-options) to setup the frequency)_ and expose those new strings to be translated; 
 
 Once some strings have been translated by Crowdin users, Crowdin will create a new PR authored by [@ae-bot](https://github.com/ae-bot) with `New Crowdin updates` as name, you can wait for new translations before merging the PR as newly translated strings will still be added to the PR.
+
+## Within the API
+
+All translations are managed trough the `src/modules/translate/translate.service.ts` service here is a basic example on how to use them:
+
+1. First you need to reference the string within a JSON file in the `src/i18n/en-US` directory, the JSON files allows for nested values:  
+```jsonc
+// src/i18n/en-US/responses.json
+{
+  "foo": {
+    "bar": {
+      "baz": "The {type} with id {id} is chockbar de bzh",
+      // ...
+    }
+    // ...
+  }
+}
+```
+
+2. You will need to start the dev server to let the `nestjs-i18n` module rebuild the declaration type file at `src/exported/api/@types/i18n.d.ts`
+3. Once the file is regenerated, you can implements your translated strings in the `TranslateService` inside existing properties or by declaring a new one following the implementation below:
+
+```ts
+// src/modules/translate/translate.service.ts
+
+@Injectable()
+export class TranslateService {
+  // ...
+
+  public readonly Foo = {
+    Bar: {
+      Baz: <T>(type: Class<T> | string, id: string | number) => this.generic('responses.foor.bar.baz', { type, id }),
+      // ...
+    },
+    // ...
+  }
+}
+```
+
+4. Then all you have to do is to import the `TranslateService` anywhere you want to translate strings:
+
+```ts
+class FooService {
+  constructor(private readonly t: TranslateService) {}
+
+  bar(): string {
+    return this.t.Foo.Bar.Baz('User', 1);
+  }
+}
+```
+
+
+
