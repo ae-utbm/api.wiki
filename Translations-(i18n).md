@@ -89,6 +89,39 @@ Let's imagine we have the following translation file:
 }
 ```
 
+Then you can use `nestjs-i18n` to translate everything:
+
+```ts
+// src/app.controller.ts
+import { Controller, Get } from '@nestjs/common';
+import { I18n, I18nContext } from 'nestjs-i18n';
+
+@Controller()
+export class AppController {
+  @Get()
+  async getHello(@I18n() i18n: I18nContext) {
+    return await i18n.t('test.HELLO');
+  }
+}
+```
+
+You can also do translation on your service as:
+
+```ts
+// src/app.service.ts
+import { Injectable } from '@nestjs/common';
+import { I18nContext, I18nService } from 'nestjs-i18n';
+
+
+@Injectable()
+export class AppService {
+  constructor(private readonly i18n: I18nService) {}
+  getHello(): string {
+    return this.i18n.t('test.HELLO',{ lang: I18nContext.current().lang });
+  }
+}
+```
+
 > **Important**
 > The filename should always be added when referencing a string, e.g. `example.foobaz.message` is valid while `foobaz.message` is not.
 > You can use the type definition to ensure that the keys you're using are defined:
@@ -99,18 +132,5 @@ Let's imagine we have the following translation file:
 > type keys = Path<I18nTranslations>; // -> 'example.foobaz.message' | 'example.foobaz' | 'example'
 > ```
 
-
-### Without using a service
-
-```ts
-import { I18nContext } from 'nestjs-i18n';
-
-class Foo {
-  static function bar(str: string): string {
-    const ctx = I18nContext.current();
-    return ctx.t('example.foobaz.message', { args: { str } }); // Note that here the string key can be anything!
-  }
-}
-
-const output = Foo.bar("Sith 4"); // -> "Sith 4 is awesome!"
-```
+> **Note**
+> For more information, you can consult the [nestjs-i18n](https://nestjs-i18n.com/quick-start) website
