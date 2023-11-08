@@ -78,53 +78,39 @@ Once some strings have been translated by Crowdin users, Crowdin will create a n
 
 ## Within the API
 
-All translations are managed trough the `src/modules/translate/translate.service.ts` service here is a basic example on how to use them:
+Let's imagine we have the following translation file:
 
-1. First you need to reference the string within a JSON file in the `src/i18n/en-US` directory, the JSON files allows for nested values:  
 ```jsonc
-// src/i18n/en-US/responses.json
+// src/i18n/en-US/example.json
 {
-  "foo": {
-    "bar": {
-      "baz": "The {type} with id {id} is chockbar de bzh",
-      // ...
-    }
-    // ...
+  "foobaz": {
+    "message": "{str} is awesome!"
   }
 }
 ```
 
-2. You will need to start the dev server to let the `nestjs-i18n` module rebuild the declaration type file at `src/exported/api/@types/i18n.d.ts`
-3. Once the file is regenerated, you can implements your translated strings in the `TranslateService` inside existing properties or by declaring a new one following the implementation below:
+> **Important**
+> The filename should always be added when referencing a string, e.g. `example.foobaz.message` is valid while `foobaz.message` is not.
+> You can use the type definition to ensure that the keys you're using are defined:
+> ```ts
+> import type { I18nTranslations } from '#types/api';
+> import { Path } from 'nestjs-i18n';
+> 
+> type keys = Path<I18nTranslations>; // -> 'example.foobaz.message' | 'example.foobaz' | 'example'
+> ```
+
+
+### Without using a service
 
 ```ts
-// src/modules/translate/translate.service.ts
+import { I18nContext } from 'nestjs-i18n';
 
-@Injectable()
-export class TranslateService {
-  // ...
-
-  public readonly Foo = {
-    Bar: {
-      Baz: <T>(type: Class<T> | string, id: string | number) => this.generic('responses.foor.bar.baz', { type, id }),
-      // ...
-    },
-    // ...
+class Foo {
+  static function bar(str: string): string {
+    const ctx = I18nContext.current();
+    return ctx.t('example.foobaz.message', { args: { str } }); // Note that here the string key can be anything!
   }
 }
+
+const output = Foo.bar("Sith 4"); // -> "Sith 4 is awesome!"
 ```
-
-4. Then all you have to do is to import the `TranslateService` anywhere you want to translate strings:
-
-```ts
-class FooService {
-  constructor(private readonly t: TranslateService) {}
-
-  bar(): string {
-    return this.t.Foo.Bar.Baz('User', 1);
-  }
-}
-```
-
-
-
